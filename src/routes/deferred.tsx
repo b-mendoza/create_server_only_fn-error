@@ -1,18 +1,24 @@
 import { Await, createFileRoute } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { Suspense, useState } from 'react'
+
+const createRandomNumber = createServerOnlyFn(() =>
+  Math.floor(Math.random() * 100),
+)
+
+const randomNumber = createRandomNumber()
 
 const personServerFn = createServerFn({ method: 'GET' })
   .inputValidator((d: string) => d)
   .handler(({ data: name }) => {
-    return { name, randomNumber: Math.floor(Math.random() * 100) }
+    return { name, randomNumber }
   })
 
 const slowServerFn = createServerFn({ method: 'GET' })
   .inputValidator((d: string) => d)
   .handler(async ({ data: name }) => {
     await new Promise((r) => setTimeout(r, 1000))
-    return { name, randomNumber: Math.floor(Math.random() * 100) }
+    return { name, randomNumber }
   })
 
 export const Route = createFileRoute('/deferred')({
